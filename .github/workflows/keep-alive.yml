@@ -1,0 +1,23 @@
+name: Keep Supabase Alive
+
+# Supabase free-tier projects pause after ~7 days of inactivity. The health
+# route runs a real query against the users table (and needs no secrets), so
+# calling it on a schedule counts as database activity. It returns 503 if the
+# database is unreachable, which fails this job and flags a paused project.
+on:
+  schedule:
+    - cron: '43 6 */3 * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call the health endpoint
+        run: |
+          status=$(curl -s -m 60 -o response.json -w "%{http_code}" https://stylebook.site/api/auth/health)
+          echo "HTTP $status"
+          cat response.json
+          test "$status" = "200"
