@@ -54,6 +54,8 @@ export const SYSTEM_COMPONENT_CSS = `
   --pgc-secondary: var(--pg-secondary, var(--color-support, var(--color-accent, #2f4bd8)));
   --pgc-on-secondary: var(--pg-on-secondary, var(--color-surface, #ffffff));
   --pgc-accent: var(--pg-accent, var(--color-accent, #2f4bd8));
+  /* accent when it is used AS TEXT: lightness-repaired in roleProperties.ts to clear 4.5:1 on the surface */
+  --pgc-accent-text: var(--pg-accent-text, var(--pgc-accent));
   --pgc-on-accent: var(--pg-on-accent, var(--ds-button-text, var(--color-surface, #ffffff)));
 
   /* --pg-on-success etc are P1's pre-computed readable foregrounds - using
@@ -439,7 +441,7 @@ export const SYSTEM_COMPONENT_CSS = `
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--pgc-accent);
+  color: var(--pgc-accent-text);
 }
 .pg-card__meta {
   display: flex;
@@ -507,7 +509,7 @@ export const SYSTEM_COMPONENT_CSS = `
 }
 .pg-navlink:focus { outline: none; }
 .pg-navlink:focus-visible { outline: 2px solid var(--pgc-ring); outline-offset: 1px; }
-.pg-navlink[aria-current="page"] { color: var(--pgc-accent); background: color-mix(in srgb, var(--pgc-accent) 12%, transparent); }
+.pg-navlink[aria-current="page"] { color: var(--pgc-accent-text); background: color-mix(in srgb, var(--pgc-accent) 12%, transparent); }
 /* Same specificity as .pg-navlink:hover above but declared later - without
    this the active item loses hover feedback that every other link has. */
 .pg-navlink[aria-current="page"]:hover { background: color-mix(in srgb, var(--pgc-accent) 20%, transparent); }
@@ -554,7 +556,7 @@ export const SYSTEM_COMPONENT_CSS = `
 }
 .pg-tab:focus { outline: none; }
 .pg-tab:focus-visible { outline: 2px solid var(--pgc-ring); outline-offset: -2px; border-radius: var(--pgc-radius-sm); }
-.pg-tab[aria-selected="true"] { color: var(--pgc-accent); }
+.pg-tab[aria-selected="true"] { color: var(--pgc-accent-text); }
 .pg-tab[aria-selected="true"]::after { transform: scaleX(1); }
 .pg-tabpanel { padding: var(--space-3, 16px) 2px 0; font-size: var(--text-sm, 14px); line-height: 1.6; color: var(--pgc-muted); }
 .pg-tabpanel:focus { outline: none; }
@@ -575,7 +577,7 @@ export const SYSTEM_COMPONENT_CSS = `
 }
 .pg-crumb:hover,
 .pg-crumb[data-sb-preview="hover"] {
-  color: var(--pgc-accent);
+  color: var(--pgc-accent-text);
   background: var(--ds-navigation-bg-hover, color-mix(in srgb, var(--pgc-accent) 10%, transparent));
 }
 .pg-crumb:focus { outline: none; }
@@ -675,6 +677,9 @@ export const SYSTEM_COMPONENT_CSS = `
   color: color-mix(in srgb, var(--pgc-tone) 82%, var(--pgc-ink));
   border-color: color-mix(in srgb, var(--pgc-tone) 32%, transparent);
 }
+/* The soft default badge sits on a 15% accent tint; its text uses the repaired
+   accent so a light brand colour (teal, gold) still reads at AA. */
+.pg-badge--soft { color: var(--pgc-accent-text); }
 .pg-badge--outline {
   background: transparent;
   color: var(--ds-badge-text, var(--pgc-muted));
@@ -873,7 +878,7 @@ export const SYSTEM_COMPONENT_CSS = `
   font-weight: 700;
   letter-spacing: 0.02em;
   background: color-mix(in srgb, var(--pgc-accent) 20%, var(--pgc-surface));
-  color: color-mix(in srgb, var(--pgc-accent) 80%, var(--pgc-ink));
+  color: var(--pgc-accent-text);
   border: 1px solid color-mix(in srgb, var(--pgc-accent) 30%, transparent);
   overflow: hidden;
   user-select: none;
