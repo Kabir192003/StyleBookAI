@@ -164,6 +164,7 @@ const EXPORT_FORMATS = ["{ } CSS Variables", "[ ] JSON Tokens", "~/ Tailwind", "
 export function LandingExperience() {
   const rootRef = useRef<HTMLDivElement>(null);
   const loaderRef = useRef<HTMLDivElement>(null);
+  const hudRef = useRef<HTMLDivElement>(null);
   const hudTokRef = useRef<HTMLSpanElement>(null);
   const hudActRef = useRef<HTMLSpanElement>(null);
   const toastRef = useRef<HTMLDivElement>(null);
@@ -319,16 +320,35 @@ export function LandingExperience() {
     gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
 
+    let onHudScroll: (() => void) | null = null;
     const ctx = gsap.context(() => {
-      gsap
-        .timeline()
-        .to("[data-loader-bar]", { width: "100%", duration: 1, ease: "power2.inOut" })
-        .to("[data-strike]", { scaleX: 1, duration: 0.32, ease: "power3.inOut" }, "-=0.1")
-        .to("[data-loader-word]", { yPercent: -130, opacity: 0, duration: 0.5, ease: "power3.in", stagger: 0.06 }, "+=0.12")
-        .to("[data-loader]", { yPercent: -100, duration: 0.8, ease: "power4.inOut" }, "-=0.05")
-        .set("[data-loader]", { display: "none" });
+      // The intro plays once per session and is kept short (about 1.2s):
+      // a returning visitor, or anyone who came to try the generator, is not
+      // held on a blank screen.
+      let seen = false;
+      try { seen = sessionStorage.getItem("sb-intro") === "1"; sessionStorage.setItem("sb-intro", "1"); } catch {}
+      if (seen) {
+        gsap.set("[data-loader]", { display: "none" });
+      } else {
+        gsap
+          .timeline()
+          .to("[data-loader-bar]", { width: "100%", duration: 0.45, ease: "power2.inOut" })
+          .to("[data-strike]", { scaleX: 1, duration: 0.2, ease: "power3.inOut" }, "-=0.05")
+          .to("[data-loader-word]", { yPercent: -130, opacity: 0, duration: 0.3, ease: "power3.in", stagger: 0.04 }, "+=0.05")
+          .to("[data-loader]", { yPercent: -100, duration: 0.45, ease: "power4.inOut" }, "-=0.05")
+          .set("[data-loader]", { display: "none" });
+      }
 
-      gsap.from("[data-hero-line]", { y: 44, opacity: 0, duration: 1, ease: "expo.out", stagger: 0.1, delay: 0.5 });
+      // The fixed token HUD collides with the hero's palette caption, so it
+      // only appears once the hero has scrolled away.
+      const hud = hudRef.current;
+      if (hud) {
+        onHudScroll = () => { hud.style.opacity = window.scrollY > window.innerHeight * 0.85 ? "1" : "0"; };
+        onHudScroll();
+        window.addEventListener("scroll", onHudScroll, { passive: true });
+      }
+
+      gsap.from("[data-hero-line]", { y: 44, opacity: 0, duration: 1, ease: "expo.out", stagger: 0.1, delay: seen ? 0 : 0.3 });
 
       const tok = (n: number) => {
         if (hudTokRef.current) hudTokRef.current.textContent = `${n < 10 ? "0" : ""}${n}/24`;
@@ -628,6 +648,7 @@ export function LandingExperience() {
       gsap.ticker.remove(raf);
       lenis.destroy();
       ctx.revert();
+      if (onHudScroll) window.removeEventListener("scroll", onHudScroll);
     };
   }, []);
 
@@ -659,7 +680,7 @@ export function LandingExperience() {
         <span ref={railFillRef} className="block w-full" style={{ height: 0, background: "linear-gradient(#C36B3E,#222D52,#D2B68A)" }} />
       </div>
 
-      <div className="pointer-events-none fixed bottom-5 left-[22px] z-[120] hidden gap-[18px] font-mono-plex text-[10px] uppercase tracking-[0.2em] text-white mix-blend-difference sm:flex">
+      <div ref={hudRef} style={{ opacity: 0, transition: "opacity 0.3s" }} className="pointer-events-none fixed bottom-5 left-[22px] z-[120] hidden gap-[18px] font-mono-plex text-[10px] uppercase tracking-[0.2em] text-white mix-blend-difference sm:flex">
         <span>
           tokens <span ref={hudTokRef}>00/24</span>
         </span>

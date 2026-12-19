@@ -6,6 +6,7 @@ import { getContrastRatio } from "@/lib/colors/colorUtils";
 import type { StudioExportTokens } from "@/lib/studio/exportCode";
 import { generateExportCode } from "@/lib/studio/exportCode";
 import { mix } from "@/lib/studio/deriveThemeVariant";
+import { ensureContrast } from "@/lib/colors/contrast";
 
 /**
  * Status colours have no slot anywhere in the token system — not in the
@@ -107,6 +108,10 @@ export function rolePropertyBlock(
     `  --pg-on-primary: ${onColor(primary)};`,
     `  --pg-on-secondary: ${onColor(secondary)};`,
     `  --pg-on-accent: ${onColor(accent)};`,
+    // Accent used as text (active nav, soft badges, tabs, links) is held to the
+    // same AA bar as body copy. 5:1 leaves headroom for the light tint those
+    // elements sit on. Hue is kept; only lightness moves.
+    `  --pg-accent-text: ${ensureContrast(accent, surface, 5).hex};`,
     `  --pg-on-success: ${onColor(success)};`,
     `  --pg-on-warning: ${onColor(warning)};`,
     `  --pg-on-error: ${onColor(error)};`,
